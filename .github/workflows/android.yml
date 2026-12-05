@@ -1,3 +1,4 @@
+
 name: Build F1 HUB APK
 
 on:
@@ -5,6 +6,7 @@ on:
   push:
     paths:
       - 'F1HubAndroid-1.zip'
+      - 'updates/MainActivity-0.2.0.kt'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -19,6 +21,14 @@ jobs:
         run: |
           mkdir project
           unzip F1HubAndroid-1.zip -d project
+
+      - name: Apply F1 HUB 0.2.0 source
+        run: |
+          cp updates/MainActivity-0.2.0.kt project/F1HubAndroid/app/src/main/java/com/f1hub/MainActivity.kt
+
+          grep -q 'android.permission.INTERNET' project/F1HubAndroid/app/src/main/AndroidManifest.xml || sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <application#' project/F1HubAndroid/app/src/main/AndroidManifest.xml
+
+          sed -i 's/versionCode = 1/versionCode = 2/; s/versionName = "0.1.0"/versionName = "0.2.0"/' project/F1HubAndroid/app/build.gradle.kts
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -36,5 +46,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: F1-HUB-APK
+          name: F1-HUB-APK-0.2.0
           path: project/F1HubAndroid/app/build/outputs/apk/debug/*.apk
