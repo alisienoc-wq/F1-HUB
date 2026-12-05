@@ -1,0 +1,40 @@
+name: Build F1 HUB APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'F1HubAndroid-1.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack project
+        run: |
+          mkdir project
+          unzip F1HubAndroid-1.zip -d project
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          gradle -p project/F1HubAndroid assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: F1-HUB-APK
+          path: project/F1HubAndroid/app/build/outputs/apk/debug/*.apk
